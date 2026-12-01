@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sculpture typographique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Bodoni+Moda:opsz,wght@6..96,400..900&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap">
 <style>
   :root { --bg:#f4f1ea; --panel:#fffdf8; --ink:#1d1b17; --muted:#6d675c; --line:#d9d2c3; --warn:#b3261e; }
   @media (prefers-color-scheme: dark) { :root { --bg:#16140f; --panel:#1f1c16; --ink:#efe9dc; --muted:#a59d8c; --line:#3a352b; --warn:#ff8a80; } }
@@ -138,60 +140,81 @@ const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 const acrylMat = new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16,
   clearcoat: 1, clearcoatRoughness: 0.03, envMap: envTex, envMapIntensity: 0.9, side: THREE.DoubleSide, depthWrite: false });
 const acrylEdge = new THREE.LineBasicMaterial({ color: 0x86a9ae });
+const acrylSide = new THREE.MeshBasicMaterial({ color: 0xd9ebee, transparent: true, opacity: 0.6, depthWrite: false });   // tranches claires
+const baseLit = [1, 1, 0, 0, 1, 1].map(k => k ? new THREE.MeshStandardMaterial({ color: 0xcdbf9f, roughness: 1, emissive: 0x6b5f48, emissiveIntensity: 0.55 }) : baseMat);
 function slab(w, h, t, pos, rotY) {
-  const g = new THREE.BoxGeometry(w, h, t), m = new THREE.Mesh(g, acrylMat), e = new THREE.LineSegments(new THREE.EdgesGeometry(g), acrylEdge);
+  const g = new THREE.BoxGeometry(w, h, t), m = new THREE.Mesh(g, [acrylSide, acrylSide, acrylSide, acrylSide, acrylMat, acrylMat]), e = new THREE.LineSegments(new THREE.EdgesGeometry(g), acrylEdge);
   for (const o of [m, e]) { o.position.copy(pos); o.rotation.y = rotY; acryl.add(o); }
 }
 slab(600, 1000, 6, new THREE.Vector3(0, 500, -203), 0);
 slab(400, 1000, 6, new THREE.Vector3(-303, 500, 0), Math.PI / 2);
-const INK = '#1d1b17', MUTED = '#6d675c', WARN = '#b3261e', PX = 4;
+const INK = '#1d1b17', MUTED = '#6d675c', PX = 4;
+// Typographie des parois : A (défaut) = Bodoni Moda + Inter ; B (?type=b) = Archivo Black + Space Grotesk
+const TYPE = new URLSearchParams(location.search).get('type') === 'b' ? 'b' : 'a';
+const TY = TYPE === 'a'
+  ? { T: s => `700 ${s}px "Bodoni Moda", serif`, D: s => `800 ${s}px "Bodoni Moda", serif`, B: (s, w = 400) => `${w} ${s}px "Inter", sans-serif`, K: s => `600 ${s}px "Inter", sans-serif` }
+  : { T: s => `400 ${s}px "Archivo Black", sans-serif`, D: s => `700 ${s}px "Space Grotesk", sans-serif`, B: (s, w = 400) => `${w} ${s}px "Space Grotesk", sans-serif`, K: s => `600 ${s}px "Space Grotesk", sans-serif` };
+await Promise.all([TY.T(20), TY.D(20), TY.B(12), TY.B(12, 600), TY.K(10)].map(f => document.fonts.load(f, 'Aé−→0123')));
+await document.fonts.ready;
 function card(w, h, draw) {
   const c = document.createElement('canvas'); c.width = w * PX; c.height = h * PX;
   const g = c.getContext('2d'); g.scale(PX, PX);
-  g.fillStyle = 'rgba(255,253,248,0.82)'; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,253,248,0.85)'; g.fillRect(0, 0, w, h);
   g.strokeStyle = 'rgba(29,27,23,0.25)'; g.lineWidth = 0.6; g.strokeRect(0.3, 0.3, w - 0.6, h - 0.6);
   g.textBaseline = 'top'; draw(g);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide }));
 }
-const F = (s, w = 400) => `${w} ${s}px system-ui, -apple-system, "Helvetica Neue", sans-serif`;
-function wrap(g, text, x, y, maxW, lh) { let line = '';
+function fit(g, font, text, size, maxW) { g.font = font(size); while (g.measureText(text).width > maxW && size > 6) g.font = font(size -= 0.5); return size; }
+function lines(g, text, maxW) { const out = []; let line = '';
   for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w;
-    if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; }
-  if (line) g.fillText(line, x, y); return y + lh; }
+    if (g.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; }
+  if (line) out.push(line); return out; }
 const yr = v => v < 0 ? '−' + (-v) : String(v);
+// Dates : le signe moins est dessiné (filet centré sur les chiffres), parce que Bodoni Moda n'a pas U+2212
+function dateW(g, s) { const m = g.measureText('0').width * 0.75; return s.split('−').reduce((a, part, i) => a + g.measureText(part).width + (i ? m : 0), 0); }
+function drawDate(g, s, x, y, align = 'left') {
+  const z = g.measureText('0'), m = z.width * 0.75, mid = y + (z.actualBoundingBoxDescent - z.actualBoundingBoxAscent) / 2, th = Math.max(0.6, z.width * 0.11);
+  if (align === 'right') x -= dateW(g, s);
+  s.split('−').forEach((part, i) => { if (i) { g.fillRect(x + m * 0.08, mid - th / 2, m * 0.84, th); x += m; } g.fillText(part, x, y); x += g.measureText(part).width; });
+}
 function onBack(m, x, y) { m.position.set(x, y, -199.6); acryl.add(m); }   // face avant de la paroi du fond : z = −200
 function onLeft(m, z, y) { m.rotation.set(0, Math.PI / 2, 0); m.position.set(-299.6, y, z); acryl.add(m); }   // face intérieure de la paroi gauche : x = −300
 const parois = await (await fetch('parois.json')).json();
 for (const b of parois.blocs) {
   if (b.type === 'code') {
     const m = card(b.w, b.h, g => {
-      g.fillStyle = INK; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
-      g.fillStyle = MUTED; g.font = F(9); g.fillText(b.sous_titre, 12, 34);
-      const rowH = (b.h - 56) / meta.periods.length;
-      meta.periods.forEach((p, i) => { const y = 52 + i * rowH;
-        g.fillStyle = p.color; g.fillRect(12, y + 2, 12, rowH - 5);
-        g.fillStyle = INK; g.font = F(10, 600); g.fillText(`${p.n}. ${p.name}`, 32, y + 2.5);
-        g.fillStyle = MUTED; g.font = F(9.5); g.textAlign = 'right'; g.fillText(`${yr(p.start)} → ${yr(p.end)}`, b.w - 12, y + 2); g.textAlign = 'left'; });
+      g.fillStyle = INK; g.font = TY.T(23); g.fillText(b.titre, 12, 11);
+      g.fillStyle = MUTED; g.font = TY.B(9.5); g.fillText(b.sous_titre, 12, 40);
+      const top = 58, rowH = (b.h - top - 8) / meta.periods.length;
+      meta.periods.forEach((p, i) => { const y = top + i * rowH;
+        g.fillStyle = p.color; g.fillRect(12, y + 1.5, 12, rowH - 4);
+        g.fillStyle = INK; g.font = TY.B(10, 600); g.fillText(`${p.n}. ${p.name}`, 31, y + 2.5);
+        g.fillStyle = INK; g.font = TY.D(10.5); drawDate(g, `${yr(p.start)} → ${yr(p.end)}`, b.w - 12, y + 2, 'right'); });
     });
     if (b.paroi === 'gauche') onLeft(m, b.z - b.w / 2, b.y - b.h / 2); else onBack(m, b.x + b.w / 2, b.y - b.h / 2);
   } else if (b.type === 'disques') {
     meta.discs.forEach((d, i) => {
       const m = card(b.w, b.h, g => {
-        g.fillStyle = MUTED; g.font = F(10.5, 700); g.fillText(`DISQUE ${i + 1}  ·  ${yr(d.start)} → ${yr(d.end)}`, 12, 11);
-        g.fillStyle = INK; let fs = 18; g.font = F(fs, 700); while (g.measureText(d.name).width > b.w - 24 && fs > 10) g.font = F(fs -= 0.5, 700); g.fillText(d.name, 12, 26 + (18 - fs) / 2);
-        g.fillStyle = INK; g.font = F(12.5); wrap(g, b.textes[i], 12, 53, b.w - 24, 15.5);
+        const W = b.w - 24;
+        g.fillStyle = MUTED; g.font = TY.K(9.5); g.letterSpacing = '1px'; g.fillText(`DISQUE ${i + 1}`, 12, 10); g.letterSpacing = '0px';
+        g.fillStyle = INK; const ds = fit(g, TY.D, `${yr(d.start)} → ${yr(d.end)}`, 24, W); drawDate(g, `${yr(d.start)} → ${yr(d.end)}`, 12, 22 + (24 - ds) / 2);
+        const ts = fit(g, TY.T, d.name, 16, W); g.fillText(d.name, 12, 52 + (16 - ts) / 2);
+        // corps : la plus grande taille qui tient dans le bloc
+        let fs = 12.5, L; const y0 = 76;
+        for (;;) { g.font = TY.B(fs); L = lines(g, b.textes[i], W); if (y0 + L.length * fs * 1.25 <= b.h - 10 || fs <= 9) break; fs -= 0.25; }
+        L.forEach((l, k) => g.fillText(l, 12, y0 + k * fs * 1.25));
       });
       onBack(m, b.x + b.w / 2, (i + 0.5) * meta.volume.disc_h);
     });
   } else if (b.type === 'reperes') {
     const m = card(b.w, b.h, g => {
-      g.fillStyle = INK; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
-      const rowH = (b.h - 50) / b.lignes.length;
-      b.lignes.forEach(([d, t], i) => { const y = 46 + i * rowH;
-        g.fillStyle = INK; g.font = F(15, 700); g.fillText(d, 12, y);
-        g.font = F(13.5); g.fillText(t, 76, y + 1.5);
-        g.strokeStyle = 'rgba(29,27,23,0.15)'; g.beginPath(); g.moveTo(12, y + rowH - 6); g.lineTo(b.w - 12, y + rowH - 6); g.stroke(); });
+      g.fillStyle = INK; g.font = TY.T(23); g.fillText(b.titre, 12, 11);
+      const top = 48, rowH = (b.h - top - 6) / b.lignes.length;
+      b.lignes.forEach(([d, t], i) => { const y = top + i * rowH;
+        g.fillStyle = INK; g.font = TY.D(21); drawDate(g, d, 12, y);
+        g.font = TY.B(12.5); g.fillText(t, 96, y + 6);
+        g.strokeStyle = 'rgba(29,27,23,0.15)'; g.beginPath(); g.moveTo(12, y + rowH - 5); g.lineTo(b.w - 12, y + rowH - 5); g.stroke(); });
     });
     onLeft(m, b.z - b.w / 2, b.y - b.h / 2);
   }
@@ -317,7 +340,7 @@ for (const b of document.querySelectorAll('#thick button')) b.onclick = () => {
 };
 const toggle = (id, obj) => $(id).onclick = e => { e.target.classList.toggle('on'); obj().visible = e.target.classList.contains('on'); };
 toggle('#tMap', () => mapLines); toggle('#tWalls', () => walls); toggle('#tBridges', () => bridgeGroup);
-$('#tAcryl').onclick = e => { const on = e.target.classList.toggle('on'); acryl.visible = on; walls.visible = !on && $('#tWalls').classList.contains('on'); };
+$('#tAcryl').onclick = e => { const on = e.target.classList.toggle('on'); acryl.visible = on; walls.visible = !on && $('#tWalls').classList.contains('on'); base.material = on ? baseLit : baseMat; };
 
 const VIEWS = { iso: [1300, 1200, 1500], face: [0, 480, 2600], droite: [2300, 480, 0], dessus: [0, 2400, 1] };
 function setView(v) {
