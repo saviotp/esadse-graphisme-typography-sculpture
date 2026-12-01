@@ -249,6 +249,24 @@ async function load(t) {
     }
     sculpture.add(g); layerGroups.push(g);
   }
+  // Ombre de contact : la première couche touche déjà le plateau (y = 0), mais sans ombre
+  // la colonne semble flotter. Empreinte des couches basses, floutée, plus sombre au contact.
+  {
+    const S = 2, cv = document.createElement('canvas'); cv.width = 600 * S; cv.height = 400 * S;
+    const g = cv.getContext('2d'); g.filter = `blur(${5 * S}px)`;
+    const low = model.layers.filter(L => L.z0 < 40).reverse();
+    for (const L of low) {
+      g.fillStyle = `rgba(40,28,16,${(0.10 + 0.30 * (1 - L.z0 / 40)).toFixed(3)})`;
+      for (const sid of L.pieces) {
+        g.beginPath();
+        for (const ring of model.shapes[sid].rings) ring.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo']((X(x) + 300) * S, (Z(y) + 200) * S));
+        g.fill('evenodd');
+      }
+    }
+    const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(600, 400), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2; sh.position.y = 0.1; sh.renderOrder = -1; sculpture.add(sh);
+  }
   bridgeGroup = new THREE.Group(); sculpture.add(bridgeGroup);
   const bm = new THREE.MeshBasicMaterial({ color: 0xd32f2f });
   for (const L of model.layers) for (const b of L.bridges) {
