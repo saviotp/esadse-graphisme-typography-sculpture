@@ -47,7 +47,7 @@
       <button data-v="droite">Droite</button><button data-v="dessus">Dessus</button>
     </div>
     <div class="row" style="margin-top:6px">
-      <button id="tMap" class="on">Carte au sol</button><button id="tWalls" class="on">Parois</button><button id="tBridges" class="on">Ponts</button>
+      <button id="tMap" class="on">Carte au sol</button><button id="tWalls" class="on">Parois</button><button id="tBridges" class="on">Ponts</button><button id="tAcryl">Acrylique</button>
     </div>
 
     <h2>Rendu</h2>
@@ -79,6 +79,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = s => document.querySelector(s);
 const view = $('#view');
@@ -128,6 +129,79 @@ for (const poly of meta.land) for (const ring of poly) {
 for (let i = 1; i < meta.discs.length; i++) {
   const y = i * meta.volume.disc_h;
   walls.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-300, y, -199), new THREE.Vector3(300, y, -199), new THREE.Vector3(-299, y, -199), new THREE.Vector3(-299, y, 200)]), new THREE.LineDashedMaterial({ color: 0x8a7f6a })));
+}
+
+// --- Parois en acrylique (maquette, parois.json) -------------------------
+const acryl = new THREE.Group(); acryl.visible = false; fixed.add(acryl);
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const acrylMat = new THREE.MeshPhysicalMaterial({ color: 0xeef6f7, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16,
+  clearcoat: 1, clearcoatRoughness: 0.03, envMap: envTex, envMapIntensity: 0.9, side: THREE.DoubleSide, depthWrite: false });
+const acrylEdge = new THREE.LineBasicMaterial({ color: 0x86a9ae });
+function slab(w, h, t, pos, rotY) {
+  const g = new THREE.BoxGeometry(w, h, t), m = new THREE.Mesh(g, acrylMat), e = new THREE.LineSegments(new THREE.EdgesGeometry(g), acrylEdge);
+  for (const o of [m, e]) { o.position.copy(pos); o.rotation.y = rotY; acryl.add(o); }
+}
+slab(600, 1000, 6, new THREE.Vector3(0, 500, -203), 0);
+slab(400, 1000, 6, new THREE.Vector3(-303, 500, 0), Math.PI / 2);
+const INK = '#1d1b17', MUTED = '#6d675c', WARN = '#b3261e', PX = 4;
+function card(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w * PX; c.height = h * PX;
+  const g = c.getContext('2d'); g.scale(PX, PX);
+  g.fillStyle = 'rgba(255,253,248,0.82)'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(29,27,23,0.25)'; g.lineWidth = 0.6; g.strokeRect(0.3, 0.3, w - 0.6, h - 0.6);
+  g.textBaseline = 'top'; draw(g);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide }));
+}
+const F = (s, w = 400) => `${w} ${s}px system-ui, -apple-system, "Helvetica Neue", sans-serif`;
+const yr = v => v < 0 ? '−' + (-v) : String(v);
+function onBack(m, x, y) { m.position.set(x, y, -199); acryl.add(m); }
+function onLeft(m, z, y) { m.rotation.y = Math.PI / 2; m.position.set(-299, y, z); acryl.add(m); }
+const parois = await (await fetch('parois.json')).json();
+for (const b of parois.blocs) {
+  if (b.type === 'code') {
+    const m = card(b.w, b.h, g => {
+      g.fillStyle = INK; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
+      g.fillStyle = MUTED; g.font = F(9); g.fillText(b.sous_titre, 12, 34);
+      const rowH = (b.h - 56) / meta.periods.length;
+      meta.periods.forEach((p, i) => { const y = 52 + i * rowH;
+        g.fillStyle = p.color; g.fillRect(12, y + 2, 12, rowH - 5);
+        g.fillStyle = INK; g.font = F(10, 600); g.fillText(`${p.n}. ${p.name}`, 32, y + 2.5);
+        g.fillStyle = MUTED; g.font = F(9.5); g.textAlign = 'right'; g.fillText(`${yr(p.start)} → ${yr(p.end)}`, b.w - 12, y + 2); g.textAlign = 'left'; });
+    });
+    if (b.paroi === 'gauche') onLeft(m, b.z - b.w / 2, b.y - b.h / 2); else onBack(m, b.x + b.w / 2, b.y - b.h / 2);
+  } else if (b.type === 'disques') {
+    meta.discs.forEach((d, i) => {
+      const h = 62, m = card(b.w, h, g => {
+        g.fillStyle = MUTED; g.font = F(8.5, 700); g.fillText(`DISQUE ${i + 1}`, 9, 9);
+        g.fillStyle = INK; g.font = F(d.name.length > 16 ? 10 : 11.5, 700); g.fillText(d.name, 9, 23);
+        g.fillStyle = MUTED; g.font = F(10); g.fillText(`${yr(d.start)} → ${yr(d.end)}`, 9, 41);
+      });
+      onBack(m, b.x + b.w / 2, (i + 0.5) * meta.volume.disc_h);
+    });
+  } else if (b.type === 'reperes') {
+    const m = card(b.w, b.h, g => {
+      g.fillStyle = INK; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
+      const rowH = (b.h - 50) / b.lignes.length;
+      b.lignes.forEach(([d, t], i) => { const y = 46 + i * rowH;
+        g.fillStyle = INK; g.font = F(13, 700); g.fillText(d, 12, y);
+        g.font = F(11.5); g.fillText(t, 70, y + 1.5);
+        g.strokeStyle = 'rgba(29,27,23,0.15)'; g.beginPath(); g.moveTo(12, y + rowH - 6); g.lineTo(b.w - 12, y + rowH - 6); g.stroke(); });
+    });
+    onLeft(m, b.z - b.w / 2, b.y - b.h / 2);
+  } else if (b.type === 'estimation') {
+    const m = card(b.w, b.h, g => {
+      g.fillStyle = WARN; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
+      g.fillStyle = MUTED; g.font = F(9.5); g.fillText(b.sous_titre, 12, 34);
+      g.fillStyle = INK; g.font = F(10.5); let y = 56;
+      for (const l of b.lignes) { const y0 = y; const words = l.split(' '); let line = '';
+        for (const w of words) { const t = line ? line + ' ' + w : w;
+          if (g.measureText(t).width > b.w - 34) { g.fillText(line, 24, y); y += 14; line = w; } else line = t; }
+        g.fillText(line, 24, y); g.fillStyle = WARN; g.fillRect(12, y0 + 3, 5, 5); g.fillStyle = INK; y += 22; }
+    });
+    onLeft(m, b.z - b.w / 2, b.y - b.h / 2);
+  }
 }
 
 // --- Modèle par épaisseur ---------------------------------------------------
@@ -250,6 +324,7 @@ for (const b of document.querySelectorAll('#thick button')) b.onclick = () => {
 };
 const toggle = (id, obj) => $(id).onclick = e => { e.target.classList.toggle('on'); obj().visible = e.target.classList.contains('on'); };
 toggle('#tMap', () => mapLines); toggle('#tWalls', () => walls); toggle('#tBridges', () => bridgeGroup);
+$('#tAcryl').onclick = e => { const on = e.target.classList.toggle('on'); acryl.visible = on; walls.visible = !on && $('#tWalls').classList.contains('on'); };
 
 const VIEWS = { iso: [1300, 1200, 1500], face: [0, 480, 2600], droite: [2300, 480, 0], dessus: [0, 2400, 1] };
 function setView(v) {

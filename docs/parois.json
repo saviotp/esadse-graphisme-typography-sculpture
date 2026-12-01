@@ -1,0 +1,88 @@
+{
+  "statut": "Maquette de mise en page des parois en acrylique : textes provisoires. Dates et couleurs reprises de meta.json et de la Chronologie de la note (notes Supernote d'après Typo, Friedl, Ott et Stein).",
+  "blocs": [
+    {
+      "paroi": "gauche",
+      "type": "code",
+      "titre": "Code chromatique",
+      "sous_titre": "Une couleur par période",
+      "y": 985,
+      "w": 280,
+      "h": 430,
+      "z": 196
+    },
+    {
+      "paroi": "fond",
+      "type": "disques",
+      "titre": "Disques",
+      "x": 160,
+      "w": 134
+    },
+    {
+      "paroi": "gauche",
+      "type": "reperes",
+      "titre": "Repères",
+      "z": 196,
+      "y": 540,
+      "w": 280,
+      "h": 315,
+      "lignes": [
+        [
+          "−3000",
+          "Cunéiforme et hiéroglyphes"
+        ],
+        [
+          "−1700",
+          "Phéniciens et Grecs"
+        ],
+        [
+          "−600",
+          "Alphabet romain"
+        ],
+        [
+          "750",
+          "Islam"
+        ],
+        [
+          "950",
+          "Carolingien"
+        ],
+        [
+          "1400",
+          "Renaissance"
+        ],
+        [
+          "1760",
+          "Classicisme (Didot, Bodoni)"
+        ],
+        [
+          "1925",
+          "Typographie élémentaire"
+        ],
+        [
+          "1945",
+          "Style international"
+        ],
+        [
+          "1988",
+          "Numérique (PAO, Unicode)"
+        ]
+      ]
+    },
+    {
+      "paroi": "gauche",
+      "type": "estimation",
+      "titre": "estimation",
+      "sous_titre": "Hors des notes : lieu, date ou contour",
+      "z": 196,
+      "y": 212,
+      "w": 280,
+      "h": 192,
+      "lignes": [
+        "Islam : fin en 1258 (chute de Bagdad), non sourcée. À trancher.",
+        "Carolingien : 950 dans la rubrique, « fin du 8ᵉ siècle » dans le texte. À vérifier.",
+        "Numérique : les notes s'arrêtent en 1995 ; la pièce va jusqu'en 2026."
+      ]
+    }
+  ]
+}
