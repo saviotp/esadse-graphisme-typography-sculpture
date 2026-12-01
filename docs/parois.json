@@ -15,17 +15,25 @@
       "paroi": "fond",
       "type": "disques",
       "titre": "Disques",
-      "x": 160,
-      "w": 134
+      "x": 118,
+      "w": 177,
+      "h": 184,
+      "textes": [
+        "Avant la typographie, l'écriture : cunéiforme en Mésopotamie, hiéroglyphes sur le Nil, caractères chinois. Les Phéniciens et les Grecs créent l'alphabet, que Rome reprend vers −600.",
+        "Les capitales romaines s'étendent avec l'Empire. En Chine apparaît le papier, vers 100. Les lettres se gravent et s'écrivent à la main : la typographie n'existe pas encore.",
+        "Carolingienne partout en Europe, puis gothique : les lettres s'écrivent encore à la plume. Bagdad apprend le papier des Chinois, et la Chine invente les caractères mobiles vers 1000.",
+        "Gutenberg ouvre l'ère typographique : plus de 1 100 ateliers en Europe en 1500. Venise, Garamond, le Romain du Roi, puis Didot et Bodoni ; au XIXᵉ siècle, l'industrie et les Arts & Crafts.",
+        "Avant-gardes, Bauhaus, Futura et Gill, puis le style international de Zurich et Bâle. La photocomposition et la PAO changent l'outil ; Unicode rend la typographie mondiale."
+      ]
     },
     {
       "paroi": "gauche",
       "type": "reperes",
       "titre": "Repères",
       "z": 196,
-      "y": 540,
+      "y": 535,
       "w": 280,
-      "h": 315,
+      "h": 380,
       "lignes": [
         [
           "−3000",
@@ -67,21 +75,6 @@
           "1988",
           "Numérique (PAO, Unicode)"
         ]
-      ]
-    },
-    {
-      "paroi": "gauche",
-      "type": "estimation",
-      "titre": "estimation",
-      "sous_titre": "Hors des notes : lieu, date ou contour",
-      "z": 196,
-      "y": 212,
-      "w": 280,
-      "h": 192,
-      "lignes": [
-        "Islam : fin en 1258 (chute de Bagdad), non sourcée. À trancher.",
-        "Carolingien : 950 dans la rubrique, « fin du 8ᵉ siècle » dans le texte. À vérifier.",
-        "Numérique : les notes s'arrêtent en 1995 ; la pièce va jusqu'en 2026."
       ]
     }
   ]

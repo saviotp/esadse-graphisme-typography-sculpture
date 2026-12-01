@@ -155,9 +155,13 @@ function card(w, h, draw) {
   return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide }));
 }
 const F = (s, w = 400) => `${w} ${s}px system-ui, -apple-system, "Helvetica Neue", sans-serif`;
+function wrap(g, text, x, y, maxW, lh) { let line = '';
+  for (const w of text.split(' ')) { const t = line ? line + ' ' + w : w;
+    if (g.measureText(t).width > maxW && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; }
+  if (line) g.fillText(line, x, y); return y + lh; }
 const yr = v => v < 0 ? '−' + (-v) : String(v);
-function onBack(m, x, y) { m.position.set(x, y, -199); acryl.add(m); }
-function onLeft(m, z, y) { m.rotation.y = Math.PI / 2; m.position.set(-299, y, z); acryl.add(m); }
+function onBack(m, x, y) { m.position.set(x, y, -199.6); acryl.add(m); }   // face avant de la paroi du fond : z = −200
+function onLeft(m, z, y) { m.rotation.set(0, Math.PI / 2, 0); m.position.set(-299.6, y, z); acryl.add(m); }   // face intérieure de la paroi gauche : x = −300
 const parois = await (await fetch('parois.json')).json();
 for (const b of parois.blocs) {
   if (b.type === 'code') {
@@ -173,10 +177,10 @@ for (const b of parois.blocs) {
     if (b.paroi === 'gauche') onLeft(m, b.z - b.w / 2, b.y - b.h / 2); else onBack(m, b.x + b.w / 2, b.y - b.h / 2);
   } else if (b.type === 'disques') {
     meta.discs.forEach((d, i) => {
-      const h = 62, m = card(b.w, h, g => {
-        g.fillStyle = MUTED; g.font = F(8.5, 700); g.fillText(`DISQUE ${i + 1}`, 9, 9);
-        g.fillStyle = INK; g.font = F(d.name.length > 16 ? 10 : 11.5, 700); g.fillText(d.name, 9, 23);
-        g.fillStyle = MUTED; g.font = F(10); g.fillText(`${yr(d.start)} → ${yr(d.end)}`, 9, 41);
+      const m = card(b.w, b.h, g => {
+        g.fillStyle = MUTED; g.font = F(10.5, 700); g.fillText(`DISQUE ${i + 1}  ·  ${yr(d.start)} → ${yr(d.end)}`, 12, 11);
+        g.fillStyle = INK; let fs = 18; g.font = F(fs, 700); while (g.measureText(d.name).width > b.w - 24 && fs > 10) g.font = F(fs -= 0.5, 700); g.fillText(d.name, 12, 26 + (18 - fs) / 2);
+        g.fillStyle = INK; g.font = F(12.5); wrap(g, b.textes[i], 12, 53, b.w - 24, 15.5);
       });
       onBack(m, b.x + b.w / 2, (i + 0.5) * meta.volume.disc_h);
     });
@@ -185,20 +189,9 @@ for (const b of parois.blocs) {
       g.fillStyle = INK; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
       const rowH = (b.h - 50) / b.lignes.length;
       b.lignes.forEach(([d, t], i) => { const y = 46 + i * rowH;
-        g.fillStyle = INK; g.font = F(13, 700); g.fillText(d, 12, y);
-        g.font = F(11.5); g.fillText(t, 70, y + 1.5);
+        g.fillStyle = INK; g.font = F(15, 700); g.fillText(d, 12, y);
+        g.font = F(13.5); g.fillText(t, 76, y + 1.5);
         g.strokeStyle = 'rgba(29,27,23,0.15)'; g.beginPath(); g.moveTo(12, y + rowH - 6); g.lineTo(b.w - 12, y + rowH - 6); g.stroke(); });
-    });
-    onLeft(m, b.z - b.w / 2, b.y - b.h / 2);
-  } else if (b.type === 'estimation') {
-    const m = card(b.w, b.h, g => {
-      g.fillStyle = WARN; g.font = F(17, 700); g.fillText(b.titre, 12, 12);
-      g.fillStyle = MUTED; g.font = F(9.5); g.fillText(b.sous_titre, 12, 34);
-      g.fillStyle = INK; g.font = F(10.5); let y = 56;
-      for (const l of b.lignes) { const y0 = y; const words = l.split(' '); let line = '';
-        for (const w of words) { const t = line ? line + ' ' + w : w;
-          if (g.measureText(t).width > b.w - 34) { g.fillText(line, 24, y); y += 14; line = w; } else line = t; }
-        g.fillText(line, 24, y); g.fillStyle = WARN; g.fillRect(12, y0 + 3, 5, 5); g.fillStyle = INK; y += 22; }
     });
     onLeft(m, b.z - b.w / 2, b.y - b.h / 2);
   }
