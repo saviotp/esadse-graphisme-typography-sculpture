@@ -11,7 +11,7 @@ A topographic relief of the history of Latin typography, built as a 1:1 cardboar
 
 ## How it is built
 
-The data (periods and places) lives in a note of the author's Obsidian vault, not here. `generator/build.py` reads that note, projects Natural Earth borders (public domain), slices the tower into cardboard layers (5 mm or 3 mm) and writes:
+The data (periods and places) lives in a note of the author's Obsidian vault, not here. `generator/build.py` reads that note, projects Natural Earth borders (public domain), slices the tower into cardboard layers (2, 3 or 5 mm; the viewer opens on 2 mm, the cardboard of the 1:2 model) and writes:
 
 | Output | What |
 | --- | --- |

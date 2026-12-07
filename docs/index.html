@@ -55,7 +55,7 @@
     <div class="muted" style="margin-top:6px">Lisse : la surface continue des métaballes, comme la pièce une fois poncée. Le curseur la coupe à la hauteur choisie.</div>
 
     <h2>Carton</h2>
-    <div class="row" id="thick"><button data-t="5" class="on">5 mm</button><button data-t="3">3 mm</button></div>
+    <div class="row" id="thick"><button data-t="2" class="on">2 mm</button><button data-t="3">3 mm</button><button data-t="5">5 mm</button></div>
     <div id="stats" class="muted" style="margin-top:6px"></div>
 
     <h2>Temps</h2>
@@ -277,7 +277,7 @@ renderer.domElement.addEventListener('pointerup', e => {
 });
 
 resize(); setView(new URLSearchParams(location.search).get('v') || 'iso');
-await load(5);
+await load(2);
 current = model.layers.length - 1; $('#slider').value = current;
 setMode(new URLSearchParams(location.search).get('m') || 'couches');
 renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
