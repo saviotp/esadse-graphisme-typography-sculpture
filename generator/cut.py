@@ -20,7 +20,7 @@ import numpy as np
 from scipy.signal import fftconvolve
 from shapely import affinity
 from shapely.geometry import Point, Polygon, LineString
-from shapely.ops import unary_union
+from shapely.ops import unary_union, nearest_points
 from skimage.draw import polygon as raster_polygon
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +44,28 @@ def poly(r): return affinity.scale(Polygon(r[0], r[1:]).buffer(0), 1 / SCALE_N, 
 def comps(g):
     if g.is_empty: return []
     return [c for c in (g.geoms if hasattr(g, "geoms") else [g]) if c.area >= 4]
+
+def eroded(g, w):
+    e = g.buffer(-w / 2)
+    return [] if e.is_empty else [x for x in (e.geoms if hasattr(e, "geoms") else [e]) if x.area > 0.5]
+
+def narrow_neck(g, w=4):
+    """Pescoço mais estreito que w: um disco de diâmetro w não passa de um lado ao outro."""
+    return len(eroded(g, w)) > 1
+
+NECK = CFG.get("smooth_necks_mm")   # alarga os pescoços finos com um arco tangente (fechamento local)
+def smooth_neck(c, w):
+    for _ in range(4):                       # uma peça pode ter mais de um pescoço
+        e = sorted(eroded(c, w), key=lambda g: -g.area)
+        if len(e) < 2: return c
+        a, b = nearest_points(e[0], e[1]); ctr = Point((a.x + b.x) / 2, (a.y + b.y) / 2)
+        for r in np.arange(1, 40, 0.5):
+            add = c.buffer(r, 64).buffer(-r, 64).difference(c)
+            keep = [g for g in (add.geoms if hasattr(add, "geoms") else [add]) if g.distance(ctr) < w]
+            new = unary_union([c] + keep).buffer(0)
+            if len(eroded(new, w)) < len(e): c = new; break
+        else: return c
+    return c
 
 
 # --- Peças e furos ---------------------------------------------------------
@@ -78,6 +100,7 @@ prev = set()
 for L in model["layers"]:
     u = unary_union([poly(r) for r in L["outline"]])        # contorno real da camada, não a soma das cores
     cs = sorted(comps(u), key=lambda c: c.centroid.x)
+    if NECK: cs = [smooth_neck(c, NECK) for c in cs]
     now = set()
     for j, c in enumerate(cs):
         holes = pick_holes(c, prev)
@@ -242,7 +265,7 @@ with open(out / "montage.csv", "w", newline="") as f:
 summary = {"provisoire": CFG.get("_comment", ""), "thickness_mm": T, "parts": len(parts), "sheets": len(used),
            "unplaced": unplaced, "holes": sum(len(p["holes"]) for p in parts),
            "cut_m": round(sum(p["geom"].length + len(p["holes"]) * 2 * math.pi * HOLE_R for p in parts) / 1000, 1),
-           "fragile_necks_lt_4mm": [p["id"] for p in parts if len(comps(p["geom"].buffer(-2).buffer(2))) > 1],
+           "fragile_necks_lt_4mm": [p["id"] for p in parts if narrow_neck(p["geom"], 4)],
            "parts_without_label": [p["id"] for p in parts if not engraving(p["geom"], p["holes"], p["id"])],
            "fill_ratio": [round(sum(it["part"]["geom"].area for it in s["items"]) / (s["w"] * s["h"]), 2) for s in used]}
 (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1))

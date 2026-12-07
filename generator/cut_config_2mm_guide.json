@@ -1,5 +1,5 @@
 {
-  "_comment": "Maquete 1:2 em carton gris de 2 mm (1 200 g/m², espessura confirmada em 2026-12-07), camadas 1 a 237 do modelo de 2 mm. Nenhuma chapa cortada ainda: sem faixa reservada. Formato do guia laser: corte = contorno preto de 0,001 pt, gravação = preto preenchido; a chave colors não é usada.",
+  "_comment": "Maquete 1:2 em carton gris de 2 mm (1 200 g/m², espessura confirmada em 2026-12-07), camadas 1 a 237 do modelo de 2 mm. Nenhuma chapa cortada ainda: sem faixa reservada. Formato do guia laser: corte = contorno preto de 0,001 pt, gravação = preto preenchido; a chave colors não é usada. smooth_necks_mm: pescoços abaixo de 4 mm alargados por um arco tangente (peças 058 e 059).",
   "output": "2mm-1x2-laser",
   "scale_divisor": 2,
   "only_layers": [
@@ -32,5 +32,6 @@
       "count": 6
     }
   ],
-  "guide_laser": true
+  "guide_laser": true,
+  "smooth_necks_mm": 4
 }
