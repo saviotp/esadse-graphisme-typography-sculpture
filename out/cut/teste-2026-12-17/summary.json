@@ -1,0 +1,16 @@
+{
+ "provisoire": "Teste de corte 2026-12-17 sem o carton gris (Dalbe fechada): camadas 1-3 da maquete 1:2 de 2 mm + plaquinha de furos 2,8/3,0/3,2 mm, numa folha pequena, no material disponível.",
+ "thickness_mm": 2,
+ "parts": 4,
+ "sheets": 1,
+ "unplaced": [],
+ "holes": 6,
+ "cut_m": 0.5,
+ "fragile_necks_lt_4mm": [],
+ "parts_without_label": [
+  "001"
+ ],
+ "fill_ratio": [
+  0.11
+ ]
+}
