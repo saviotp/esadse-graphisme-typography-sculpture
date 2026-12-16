@@ -1,0 +1,42 @@
+{
+  "_comment": "Teste de corte 2026-12-17 sem o carton gris (Dalbe fechada): camadas 1-3 da maquete 1:2 de 2 mm + plaquinha de furos 2,8/3,0/3,2 mm, numa folha pequena, no material disponível.",
+  "output": "archive/teste-2026-12-17",
+  "scale_divisor": 2,
+  "only_layers": [
+    1,
+    3
+  ],
+  "thickness_mm": 2,
+  "gap_mm": 5,
+  "margin_mm": 6,
+  "hole_diameter_mm": 3,
+  "hole_grid_mm": 20,
+  "hole_edge_mm": 6,
+  "grid_mm": 2,
+  "rotations_deg": [
+    0,
+    90,
+    180,
+    270
+  ],
+  "colors": {
+    "cut": "#FF0000",
+    "engrave": "#0000FF",
+    "reference": "#00B050"
+  },
+  "panels": [
+    {
+      "id": "20x15",
+      "w": 200,
+      "h": 150,
+      "count": 1
+    }
+  ],
+  "guide_laser": true,
+  "smooth_necks_mm": 4,
+  "coupon_holes_mm": [
+    2.8,
+    3.0,
+    3.2
+  ]
+}

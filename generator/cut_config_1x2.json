@@ -1,6 +1,6 @@
 {
   "_comment": "Maquete 1:2, camadas 11 a 158, corte principal de 2026-11-16. Carton gris 50 × 65 em 30/10. As cores ainda são as provisórias: conferir no folheto da formação laser.",
-  "output": "3mm-1x2",
+  "output": "archive/3mm-1x2",
   "scale_divisor": 2,
   "only_layers": [11, 158],
   "thickness_mm": 3,

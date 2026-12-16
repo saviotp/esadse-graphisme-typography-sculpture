@@ -1,6 +1,6 @@
 {
   "_comment": "Essai 2026-11-10, formato do guia laser: corte 0,001 pt, gravação preenchida, sem contorno verde. Formas das camadas 1–10 do modelo de 3 mm.",
-  "output": "essai-laser",
+  "output": "archive/essai-laser",
   "scale_divisor": 2,
   "only_layers": [
     1,

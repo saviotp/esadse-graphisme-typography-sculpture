@@ -1,4 +1,5 @@
 {
+  "output": "archive/5mm",
   "_comment": "PROVISOIRE (2026-11-01) — format A3 choisi par le Sávio ; épaisseur, couleurs et écart à corriger après la formation laser (lundi 2026-11-02). Plateau du laser : 800 × 500 mm, deux A3 debout côte à côte.",
   "thickness_mm": 5,
   "gap_mm": 5,
