@@ -38,7 +38,7 @@ Rectangle with a chamfered corner and an engraved circle.
 
 [![sheet-05 orientation](preview-05.png)](sheet-05.svg)
 
-## `sheet-06.svg` — offcut 7, 495 × 370 mm, 41 parts
+## `sheet-06.svg` — offcut 7 — ⚠️ DO NOT CUT: superseded by [`../3mm-1x2-sobras-recut-06/`](../3mm-1x2-sobras-recut-06/) (offcut is ~505 × 280 mm, not 495 × 370)
 
 Plate with star and oval cut-outs.
 

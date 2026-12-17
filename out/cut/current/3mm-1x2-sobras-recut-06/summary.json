@@ -1,0 +1,27 @@
+{
+ "provisoire": "Recorte da sheet-06 (sobra 7), 2026-12-17: a sobra real mede ~505 x 280 mm (não 495 x 370), o primeiro arquivo cortou por cima de furos e fora da borda. Máscara nova tirada da foto de cima na máquina (20261217_111453), retificada pelos furos de 7 peças já cortadas: coordenadas da máquina, origem no canto da mesa. Peças boas mantidas: 024b, 042a, 083a, 053a. Recortam-se as outras 37 (inclui as duvidosas 080a, 056a, 057a, 058a).",
+ "thickness_mm": 3,
+ "parts": 37,
+ "sheets": 1,
+ "unplaced": [
+  "056a",
+  "057a",
+  "058a",
+  "059a",
+  "060a",
+  "061a",
+  "062a",
+  "069a",
+  "015a",
+  "005",
+  "111",
+  "016b"
+ ],
+ "holes": 38,
+ "cut_m": 4.7,
+ "fragile_necks_lt_4mm": [],
+ "parts_without_label": [],
+ "fill_ratio": [
+  0.19
+ ]
+}

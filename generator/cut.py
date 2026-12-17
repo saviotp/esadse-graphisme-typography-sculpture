@@ -112,6 +112,7 @@ for L in model["layers"]:
 
 # O filtro vem depois do laço: os furos continuam alinhados entre os lotes cortados em dias diferentes.
 if ONLY: parts = [p for p in parts if ONLY[0] <= p["layer"] <= ONLY[1]]
+if CFG.get("only_parts"): parts = [p for p in parts if p["id"] in set(CFG["only_parts"])]   # recorte: só as peças listadas
 if COUPON:
     n_c = len(COUPON)
     box = Polygon([(0, 0), (20 * (n_c + 1), 0), (20 * (n_c + 1), 30), (0, 30)])
@@ -251,8 +252,9 @@ for n, sh in enumerate(used, 1):
             cut.append(d_of(place(Point(hx, hy).buffer(r, 16))))
         for l in engraving(pt["geom"], pt["holes"], pt["id"]):
             eng.append("M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in place(l).coords))
+        c = place(pt["geom"]).centroid
         rows.append([pt["id"], pt["layer"], pt["disc"], f"{n:02d}", sh["id"], it["deg"], len(pt["holes"]),
-                     "oui" if pt["bridge"] else "", round(pt["geom"].area / 100, 1)])
+                     "oui" if pt["bridge"] else "", round(pt["geom"].area / 100, 1), round(c.x, 1), round(c.y, 1)])
     w, h = sh["w"], sh["h"]
     if CFG.get("engrave_as_cut"):
         # Formação laser 2026-12-16: gravar como um corte rápido (linha simples de 0,001 pt), separado do corte pela cor;
@@ -296,7 +298,7 @@ for n, sh in enumerate(used, 1):
 
 with open(out / "montage.csv", "w", newline="") as f:
     wr = csv.writer(f)
-    wr.writerow(["piece", "couche", "disque", "planche", "carton", "rotation", "trous", "sans_appui", "aire_cm2"])
+    wr.writerow(["piece", "couche", "disque", "planche", "carton", "rotation", "trous", "sans_appui", "aire_cm2", "x_mm", "y_mm"])
     wr.writerows(sorted(rows, key=lambda r: r[0]))
 summary = {"provisoire": CFG.get("_comment", ""), "thickness_mm": T, "parts": len(parts), "sheets": len(used),
            "unplaced": unplaced, "holes": sum(len(p["holes"]) for p in parts),
