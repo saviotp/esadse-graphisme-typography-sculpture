@@ -169,6 +169,23 @@ def oriented(p, deg):
 
 panels = []
 for spec in CFG["panels"]:
+    if "mask" in spec:
+        # Sobra (retalho) irregular: PNG retificado, 1 px = mask_mm_per_px mm, branco = material limpo.
+        # Tudo o que não é branco (furo, borda, traço já cortado, gravação) vira ocupado, dilatado de keepout_mm.
+        from PIL import Image
+        from scipy import ndimage as ndi
+        mpp = spec.get("mask_mm_per_px", 1.0)
+        use = np.asarray(Image.open(ROOT / spec["mask"]).convert("L")) > 127
+        bad = ~use
+        ko = spec.get("keepout_mm", 0)
+        if ko: bad = ndi.binary_dilation(bad, structure=np.ones((3, 3)), iterations=int(round(ko / mpp)))
+        h_mm, w_mm = use.shape[0] * mpp, use.shape[1] * mpp
+        hh, ww = int(h_mm / RES), int(w_mm / RES)
+        ys = np.minimum((np.arange(hh)[:, None] * RES / mpp + np.arange(int(np.ceil(RES / mpp)))).astype(int), use.shape[0] - 1)
+        xs = np.minimum((np.arange(ww)[:, None] * RES / mpp + np.arange(int(np.ceil(RES / mpp)))).astype(int), use.shape[1] - 1)
+        occ = bad[ys[:, :, None, None], xs[None, None, :, :]].any(axis=(1, 3)).astype(np.float32)
+        panels.append({"id": spec["id"], "w": round(w_mm), "h": round(h_mm), "occ": occ, "items": []})
+        continue
     for k in range(spec["count"]):
         panels.append({"id": f"{spec['id']}-{k + 1}", "w": spec["w"], "h": spec["h"],
                        "occ": np.zeros((int(spec["h"] / RES), int(spec["w"] / RES)), dtype=np.float32), "items": []})
@@ -180,6 +197,8 @@ if RES_RECT and panels:
     panels[0]["occ"][int(y0 / RES):int(math.ceil(y1 / RES)), int(x0 / RES):int(math.ceil(x1 / RES))] = 1
 
 order = sorted(parts, key=lambda p: (p["disc"], -p["geom"].area))
+if CFG.get("order") == "area":   # sobras: as maiores primeiro, para caberem nas áreas limpas grandes
+    order = sorted(parts, key=lambda p: -p["geom"].area)
 unplaced = []
 for pt in order:
     done = False
@@ -213,9 +232,9 @@ for pt in order:
 # --- SVG por chapa -----------------------------------------------------------
 out = ROOT / "out" / "cut" / CFG.get("output", f"{T:g}mm"); out.mkdir(parents=True, exist_ok=True)
 for f in out.glob("sheet-*.svg"): f.unlink()
-def d_of(g):
+def d_of(g, min_area=4):
     ds = []
-    for c in comps(g):
+    for c in ([] if g.is_empty else [c for c in (g.geoms if hasattr(g, "geoms") else [g]) if c.area >= min_area]):
         for ring in [c.exterior, *c.interiors]:
             ds.append("M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in list(ring.coords)[:-1]) + "Z")
     return "".join(ds)
@@ -235,7 +254,24 @@ for n, sh in enumerate(used, 1):
         rows.append([pt["id"], pt["layer"], pt["disc"], f"{n:02d}", sh["id"], it["deg"], len(pt["holes"]),
                      "oui" if pt["bridge"] else "", round(pt["geom"].area / 100, 1)])
     w, h = sh["w"], sh["h"]
-    if CFG.get("guide_laser"):
+    if CFG.get("engrave_as_cut"):
+        # Formação laser 2026-12-16: gravar como um corte rápido (linha simples de 0,001 pt), separado do corte pela cor;
+        # gravura primeiro no arquivo (gravure > découpe). Segmentos ligados num só traço para não passar duas vezes.
+        from shapely.ops import linemerge
+        lines = []
+        for it in sh["items"]:
+            pt = it["part"]
+            place = lambda g: affinity.translate(affinity.rotate(g, it["deg"], origin=(0, 0)), it["dx"], it["dy"])
+            lines += [place(l) for l in engraving(pt["geom"], pt["holes"], pt["id"])]
+        merged = linemerge(unary_union(lines)) if lines else None
+        geoms = [] if merged is None else (list(merged.geoms) if hasattr(merged, "geoms") else [merged])
+        eng_d = " ".join("M" + " L".join(f"{x:.2f},{y:.2f}" for x, y in g.coords) for g in geoms)
+        ec = CFG.get("engrave_color", "#FF0000")
+        svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">\n'
+               f'<g id="gravure-coupe-rapide" fill="none" stroke="{ec}" stroke-width="0.00035"><path d="{eng_d}"/></g>\n'
+               f'<g id="decoupe" fill="none" stroke="#000000" stroke-width="0.00035"><path d="{"".join(cut)}"/></g>\n'
+               f'</svg>\n')
+    elif CFG.get("guide_laser"):
         # Guia da découpe laser 2026 (p. 11): corte = contorno de 0,001 pt; gravação = forma PREENCHIDA de preto;
         # nada de contorno de referência no arquivo (a máquina o leria como traço) nem de sobreposição.
         eng_polys = []
@@ -244,7 +280,7 @@ for n, sh in enumerate(used, 1):
             place = lambda g: affinity.translate(affinity.rotate(g, it["deg"], origin=(0, 0)), it["dx"], it["dy"])
             for l in engraving(pt["geom"], pt["holes"], pt["id"]):
                 eng_polys.append(place(l).buffer(ENG_W / 2, 4))
-        eng_d = d_of(unary_union(eng_polys)) if eng_polys else ""
+        eng_d = d_of(unary_union(eng_polys), min_area=0) if eng_polys else ""  # traços de 0,4 mm: um "1" tem < 4 mm² e era descartado
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">\n'
                f'<g id="decoupe" fill="none" stroke="#000000" stroke-width="0.00035"><path d="{"".join(cut)}"/></g>\n'
                f'<g id="gravure" fill="#000000" fill-rule="evenodd" stroke="none"><path d="{eng_d}"/></g>\n'

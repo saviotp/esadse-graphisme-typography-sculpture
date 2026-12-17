@@ -1,0 +1,32 @@
+{
+ "provisoire": "Maquete 1:2 em MDF 3 mm, nas sobras fotografadas em 2026-12-17. Contornos tirados da foto retificada pela chapa de 42 x 79 cm e reescalados às medidas a régua (sobra: L x A mm): 9 e 3 = 800 x 220, 10 = 800 x 500, 4 = 790 x 420, 5 = 490 x 280, 7 = 495 x 370, 6 = 460 x 310, 1 = 380 x 270. Máscaras em data/sobras/use-NN.png, 1 px = 1 mm, branco = material limpo; keepout_mm = folga em volta de furos, bordas e traços já cortados.",
+ "thickness_mm": 3,
+ "parts": 217,
+ "sheets": 8,
+ "unplaced": [],
+ "holes": 262,
+ "cut_m": 32.6,
+ "fragile_necks_lt_4mm": [],
+ "parts_without_label": [
+  "001",
+  "015b",
+  "037",
+  "038",
+  "039",
+  "091",
+  "097b",
+  "098b",
+  "145b",
+  "146a"
+ ],
+ "fill_ratio": [
+  0.39,
+  0.25,
+  0.1,
+  0.17,
+  0.36,
+  0.25,
+  0.11,
+  0.07
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "_comment": "Maquete 1:2 em MDF 3 mm, nas sobras fotografadas em 2026-12-17. Contornos tirados da foto retificada pela chapa de 42 x 79 cm e reescalados às medidas a régua (sobra: L x A mm): 9 e 3 = 800 x 220, 10 = 800 x 500, 4 = 790 x 420, 5 = 490 x 280, 7 = 495 x 370, 6 = 460 x 310, 1 = 380 x 270. Máscaras em data/sobras/use-NN.png, 1 px = 1 mm, branco = material limpo; keepout_mm = folga em volta de furos, bordas e traços já cortados.",
+ "output": "current/3mm-1x2-sobras",
+ "scale_divisor": 2,
+ "thickness_mm": 3,
+ "gap_mm": 3,
+ "margin_mm": 0,
+ "hole_diameter_mm": 3,
+ "hole_grid_mm": 20,
+ "hole_edge_mm": 6,
+ "grid_mm": 2,
+ "rotations_deg": [
+  0,
+  90,
+  180,
+  270
+ ],
+ "colors": {
+  "cut": "#FF0000",
+  "engrave": "#0000FF",
+  "reference": "#00B050"
+ },
+ "panels": [
+  {
+   "id": "sobra-09",
+   "mask": "data/sobras/use-09.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-03",
+   "mask": "data/sobras/use-03.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-10",
+   "mask": "data/sobras/use-10.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-04",
+   "mask": "data/sobras/use-04.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-05",
+   "mask": "data/sobras/use-05.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-07",
+   "mask": "data/sobras/use-07.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-06",
+   "mask": "data/sobras/use-06.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  },
+  {
+   "id": "sobra-01",
+   "mask": "data/sobras/use-01.png",
+   "mask_mm_per_px": 1.0,
+   "keepout_mm": 4
+  }
+ ],
+ "guide_laser": true,
+ "smooth_necks_mm": 4,
+ "engrave_as_cut": true,
+ "order": "area"
+}
